@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "Backup": {
+      "title": "User Backup",
+      "description": "A backup of the user's inventory and invoices.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "qty": { "type": "number" },
+              "price": { "type": "number" },
+              "barcode": { "type": "string" }
+            }
+          }
+        },
+        "invoices": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "suppliers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "debts": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "recycleBin": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "lastSync": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["online", "offline", "offline_pending"]
+        }
+      },
+      "required": ["items", "invoices", "lastSync", "status"]
+    }
+  },
+  "firestore": {
+    "/backups/{userId}": {
+      "schema": "Backup",
+      "description": "User-specific backups, accessible only by the owner."
+    }
+  }
+}

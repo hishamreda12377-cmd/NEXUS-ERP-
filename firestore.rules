@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: backups
+    // Document ID: {userId} (Firebase Auth UID)
+    // Fields:
+    //   - items: list (required) - Array of inventory items
+    //   - invoices: list (required) - Array of invoices
+    //   - purchases: list (optional) - Array of purchases
+    //   - expenses: list (optional) - Array of expenses
+    //   - customers: list (optional) - Array of customers
+    //   - suppliers: list (optional) - Array of suppliers
+    //   - debts: list (optional) - Array of debts
+    //   - recycleBin: list (optional) - Array of deleted items
+    //   - lastSync: string (required, ISO 8601) - Timestamp of last sync
+    //   - status: string (required, enum: ['online', 'offline']) - Sync status
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidBackup(data) {
+      return data.keys().hasAll(['items', 'invoices', 'lastSync', 'status']) &&
+             data.items is list &&
+             data.invoices is list &&
+             data.lastSync is string &&
+             data.lastSync.size() <= 64 &&
+             data.status in ['online', 'offline', 'offline_pending'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /backups/{userId} {
+      // Only the owner can read or write their own backup
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false; // Security: Do not allow listing backups
+      
+      allow create: if isOwner(userId) && isValidId(userId) && isValidBackup(incoming());
+      allow update: if isOwner(userId) && isValidId(userId) && isValidBackup(incoming());
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

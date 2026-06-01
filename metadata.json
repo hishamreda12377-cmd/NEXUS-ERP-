@@ -1,0 +1,9 @@
+{
+  "name": "NEXUS ERP FOR TRADERS",
+  "description": "NEXUS ERP هو رفيقك الرقمي للتجارة في اسلوب جديد ومميز  مع دعم ادوات الذكاء الاصطناعي ",
+  "requestFramePermissions": [
+    "microphone",
+    "camera",
+    "bluetooth"
+  ]
+}

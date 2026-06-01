@@ -1,0 +1,278 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Cairo", "Inter", sans-serif;
+
+  --color-ink: #0F172A;
+  --color-paper: #F8FAFC;
+  --color-accent: #6366F1; 
+  --color-neon: #10B981;
+
+  /* Modern Palette */
+  --color-emerald-400: #34D399;
+  --color-emerald-500: #10B981;
+  --color-emerald-600: #059669;
+  --color-yellow-400: #FACC15;
+  --color-yellow-500: #EAB308;
+  --color-blue-400: #60A5FA;
+  --color-blue-500: #3B82F6;
+  --color-red-400: #F87171;
+  --color-red-500: #EF4444;
+  --color-red-600: #DC2626;
+  --color-green-400: #4ADE80;
+  --color-green-500: #22C55E;
+  --color-green-600: #16A34A;
+  --color-gray-50: #F8FAFC;
+  --color-gray-100: #F1F5F9;
+  --color-gray-200: #E2E8F0;
+  --color-gray-300: #CBD5E1;
+  --color-gray-400: #94A3B8;
+  --color-gray-500: #64748B;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1E293B;
+  --color-gray-900: #0F172A;
+  --color-gray-950: #020617;
+}
+
+.dark {
+  --color-ink: #FDFDFD;
+  --color-paper: #121212;
+  --color-accent: #FF5C00;
+  --color-neon: #39FF14;
+  
+  --color-gray-50: #1F2937;
+  --color-gray-100: #111827;
+  --color-gray-200: #030712;
+  --color-gray-300: #374151;
+  --color-gray-400: #4B5563;
+  --color-gray-500: #9CA3AF;
+  --color-gray-600: #D1D5DB;
+  --color-gray-700: #E5E7EB;
+  --color-gray-800: #F3F4F6;
+  --color-gray-900: #F9FAFB;
+  --color-gray-950: #FFFFFF;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: white;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #333;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+  background-image: radial-gradient(rgba(0,0,0,0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.8;
+}
+
+[dir="rtl"] * {
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+  text-rendering: optimizeLegibility !important;
+  font-family: 'Cairo', sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[dir="rtl"] p, [dir="rtl"] div, [dir="rtl"] span, [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4, [dir="rtl"] h5, [dir="rtl"] h6, [dir="rtl"] label, [dir="rtl"] button {
+  line-height: 1.6 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+[dir="rtl"] .tracking-tighter, 
+[dir="rtl"] .tracking-tight, 
+[dir="rtl"] .tracking-normal, 
+[dir="rtl"] .tracking-wide, 
+[dir="rtl"] .tracking-wider, 
+[dir="rtl"] .tracking-widest {
+  letter-spacing: 0 !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+  letter-spacing: normal;
+}
+
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4, [dir="rtl"] h5, [dir="rtl"] h6 {
+  letter-spacing: normal !important;
+}
+
+[dir="rtl"] * {
+  letter-spacing: normal !important;
+}
+
+p {
+  line-height: 1.75;
+}
+
+input, button, select, textarea {
+  font-family: inherit;
+}
+
+/* Modern Elevation Shadows */
+.brutal-shadow {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.brutal-shadow-sm {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.brutal-shadow-hover:hover {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  transform: translateY(-2px);
+}
+
+.brutal-border {
+  border: 1px solid var(--color-gray-200);
+}
+
+.brutal-grid {
+  background-image: radial-gradient(var(--color-gray-300) 0.5px, transparent 0.5px);
+  background-size: 24px 24px;
+  opacity: 0.2;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+
+@keyframes neon-rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes neon-pulse {
+  0%, 100% { opacity: 0.8; filter: blur(15px); }
+  50% { opacity: 1; filter: blur(25px); }
+}
+
+@keyframes neon-hue {
+  0% { filter: blur(15px) hue-rotate(0deg); }
+  100% { filter: blur(15px) hue-rotate(360deg); }
+}
+
+.neon-ring-container {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 3px;
+  background: transparent;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.neon-ring-container:hover {
+  transform: scale(1.02) translateY(-4px);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.neon-ring {
+  position: absolute;
+  top: -150%;
+  left: -150%;
+  width: 400%;
+  height: 400%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0%,
+    #6366F1 45%,
+    #8B5CF6 50%,
+    #3B82F6 55%,
+    transparent 100%
+  );
+  animation: neon-rotate 3s linear infinite;
+  filter: blur(10px);
+  opacity: 1;
+}
+
+.neon-ring-content {
+  position: relative;
+  z-index: 10;
+  background: white;
+  border-radius: 10px;
+  height: 100%;
+}
+
+.neon-ring-content-dark {
+  position: relative;
+  z-index: 10;
+  background: #0F172A;
+  border-radius: 10px;
+  height: 100%;
+}
+
+/* UI Editor Focus Mode Styles */
+.editing-ui-active * {
+  cursor: crosshair !important;
+}
+
+.editing-ui-active *:not(.ui-editor-ignore):not(.ui-editor-ignore *):hover {
+  background-color: rgba(251, 191, 36, 0.05) !important;
+  transition: all 0.2s ease;
+}
+
+.ui-element-selected {
+  z-index: 9998 !important;
+  outline: 4px solid var(--color-accent) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 10px rgba(255, 92, 0, 0.2) !important;
+}
+
+button, a, input, select, textarea {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(255, 92, 0, 0.3);
+}
+
