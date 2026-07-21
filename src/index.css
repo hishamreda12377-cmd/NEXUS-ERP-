@@ -1,17 +1,24 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:wght@400;500&display=swap');
+/* استيراد الخطوط الرسمية: Cairo للغة العربية، Inter للإنجليزية، و JetBrains Mono للأكواد والأرقام */
+@import url('https://fonts.googleapis.com/css2=family=Cairo:wght@400;500;600;700;800;900&family=Inter:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:wght@400;500&display=swap');
+/* استيراد إطار عمل Tailwind CSS للأنماط والتصميم المتجاوب */
 @import "tailwindcss";
 
+/* -------------------------------------------------- *
+ * تعريف المتغيرات والثيم العام للتطبيق (الوضع المضيء)  *
+ * -------------------------------------------------- */
 @theme {
+  /* الخطوط الافتراضية لتناسب واجهات العرض والكتابة باللغتين العربية والإنجليزية */
   --font-sans: "Cairo", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-display: "Cairo", "Inter", sans-serif;
 
-  --color-ink: #0F172A;
-  --color-paper: #F8FAFC;
-  --color-accent: #6366F1; 
-  --color-neon: #10B981;
+  /* الألوان الأساسية للتصميم (الوضع الكلاسيكي المضيء) */
+  --color-ink: #0F172A;        /* لون الخط الداكن الشبيه بالحبر */
+  --color-paper: #F8FAFC;      /* لون الخلفية المريح للعين الشبيه بالورق */
+  --color-accent: #6366F1;     /* اللون البرتقالي/البنفسجي المميز لزر الإجراءات والروابط */
+  --color-neon: #10B981;       /* اللون الأخضر النيون المضيء للتنبيهات أو الحالات الإيجابية */
 
-  /* Modern Palette */
+  /* عائلة ألوان متناسقة تناسب جميع المكونات والبطاقات */
   --color-emerald-400: #34D399;
   --color-emerald-500: #10B981;
   --color-emerald-600: #059669;
@@ -38,11 +45,14 @@
   --color-gray-950: #020617;
 }
 
+/* -------------------------------------------------- *
+ * تعريف متغيرات الوضع الداكن (Dark Mode)             *
+ * -------------------------------------------------- */
 .dark {
-  --color-ink: #FDFDFD;
-  --color-paper: #121212;
-  --color-accent: #FF5C00;
-  --color-neon: #39FF14;
+  --color-ink: #FDFDFD;        /* نص فاتح جداً يقترب من الأبيض */
+  --color-paper: #121212;      /* خلفية رمادية داكنة جداً عميقة */
+  --color-accent: #FF5C00;     /* لون برتقالي ناري جريء وصارخ يجذب الانتباه */
+  --color-neon: #39FF14;       /* أخضر نيون فسفوري عالي التباين */
   
   --color-gray-50: #1F2937;
   --color-gray-100: #111827;
@@ -57,39 +67,47 @@
   --color-gray-950: #FFFFFF;
 }
 
+/* لون تحديد النصوص عند تظليلها بالماوس */
 ::selection {
   background-color: var(--color-accent);
   color: white;
 }
 
+/* -------------------------------------------------- *
+ * تخصيص أشرطة التمرير (Scrollbars) لتصميم عصري متناسق *
+ * -------------------------------------------------- */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 8px;   /* عرض شريط التمرير الرأسي */
+  height: 8px;  /* ارتفاع شريط التمرير الأفقي */
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #f1f1f1; /* لون مسار شريط التمرير الخلفي */
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-ink);
-  border-radius: 10px;
+  background: var(--color-ink); /* لون المجرى المتحرك المتناسق مع النص العام */
+  border-radius: 10px;           /* حواف دائرية ناعمة للشريط */
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #333;
+  background: #333;             /* لون أغمق قليلاً عند التمرير بالماوس فوقه */
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: smooth;      /* ميزة الانتقال والتحرك السلس داخل التطبيق */
 }
 
+/* -------------------------------------------------- *
+ * الإعدادات الأساسية لجسد الصفحة (Body)               *
+ * -------------------------------------------------- */
 body {
   @apply bg-paper text-ink antialiased;
   font-family: var(--font-sans);
   font-optical-sizing: auto;
   font-weight: 400;
   font-style: normal;
+  /* إضافة نمط خلفية منقطة (Radial Dotted) تعطي عمقاً وحيوية للتصميم */
   background-image: radial-gradient(rgba(0,0,0,0.03) 1px, transparent 1px);
   background-size: 32px 32px;
   text-rendering: optimizeLegibility;
@@ -98,21 +116,26 @@ body {
   line-height: 1.8;
 }
 
+/* -------------------------------------------------- *
+ * قواعد التحسين ودعم اللغة العربية واتجاه اليمين لليسار *
+ * -------------------------------------------------- */
 [dir="rtl"] * {
-  letter-spacing: normal !important;
+  letter-spacing: normal !important; /* إلغاء تباعد الحروف اللاتينية لأنه يفسد الكلمات العربية المتصلة */
   word-spacing: normal !important;
   text-rendering: optimizeLegibility !important;
-  font-family: 'Cairo', sans-serif !important;
+  font-family: 'Cairo', sans-serif !important; /* فرض خط القاهرة الفريد للمحتوى العربي */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* تحسين ارتفاع السطور وضبط محاذاة العناوين والنصوص بالاتجاه العربي */
 [dir="rtl"] p, [dir="rtl"] div, [dir="rtl"] span, [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4, [dir="rtl"] h5, [dir="rtl"] h6, [dir="rtl"] label, [dir="rtl"] button {
   line-height: 1.6 !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
 }
 
+/* إلغاء تباعد الحروف في الفئات الجاهزة لـ Tailwind */
 [dir="rtl"] .tracking-tighter, 
 [dir="rtl"] .tracking-tight, 
 [dir="rtl"] .tracking-normal, 
@@ -144,32 +167,43 @@ input, button, select, textarea {
   font-family: inherit;
 }
 
-/* Modern Elevation Shadows */
+/* -------------------------------------------------- *
+ * فئات تأثيرات الظل الأنيق (Elevation Shadows)        *
+ * -------------------------------------------------- */
+/* تأثير ظل كلاسيكي يعطي شعوراً بارتفاع البطاقة والورق */
 .brutal-shadow {
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* تأثير ظل مصغر وناعم وخفيف العناصر البسيطة كمربعات الإدخال */
 .brutal-shadow-sm {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* تأثير للتفاعل عند تحويم مؤشر الفأرة (Hover)، يرتفع العنصر ويزداد ظله برفق */
 .brutal-shadow-hover:hover {
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   transform: translateY(-2px);
 }
 
+/* حدود واضحة وتصميم مبسط بلون هادئ */
 .brutal-border {
   border: 1px solid var(--color-gray-200);
 }
 
+/* شبكة نقطية ناعمة تضفي جمالية هندسية على لوحة العمل */
 .brutal-grid {
   background-image: radial-gradient(var(--color-gray-300) 0.5px, transparent 0.5px);
   background-size: 24px 24px;
   opacity: 0.2;
 }
 
+/* -------------------------------------------------- *
+ * تأثيرات الحركة والانتقالات الرائعة (Animations)     *
+ * -------------------------------------------------- */
+/* حركة طفو ناعمة ومحلقة مستمرة للأعلى والأسفل برفق */
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
@@ -179,6 +213,7 @@ input, button, select, textarea {
   animation: float 6s ease-in-out infinite;
 }
 
+/* فئة لوحة الزجاج الشبه شفاف المطفي (Blured Glass Effect) */
 .glass-panel {
   background: rgba(255, 255, 255, 0.7);
   backdrop-filter: blur(12px);
@@ -186,21 +221,28 @@ input, button, select, textarea {
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
 }
 
+/* -------------------------------------------------- *
+ * تأثير النيون الدوار والوهج اللوني المحيط بالبطاقات   *
+ * -------------------------------------------------- */
+/* تحريك زاوية التدرج اللوني الدائري */
 @keyframes neon-rotate {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
 
+/* وهج وومض نيون ناعم */
 @keyframes neon-pulse {
   0%, 100% { opacity: 0.8; filter: blur(15px); }
   50% { opacity: 1; filter: blur(25px); }
 }
 
+/* تغير طيف الألوان بشكل متدفق جذاب */
 @keyframes neon-hue {
   0% { filter: blur(15px) hue-rotate(0deg); }
   100% { filter: blur(15px) hue-rotate(360deg); }
 }
 
+/* وعاء الإطار النيوني الدوار الذكي للبطاقات المميزة */
 .neon-ring-container {
   position: relative;
   overflow: hidden;
@@ -215,6 +257,7 @@ input, button, select, textarea {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 }
 
+/* الحلقة الخلفية المتوهجة بالنيون والملونة الدوارة */
 .neon-ring {
   position: absolute;
   top: -150%;
@@ -234,6 +277,7 @@ input, button, select, textarea {
   opacity: 1;
 }
 
+/* محتوى بطاقة النيون الداخلي ذو الخلفية البيضاء أو الفاتحة */
 .neon-ring-content {
   position: relative;
   z-index: 10;
@@ -242,6 +286,7 @@ input, button, select, textarea {
   height: 100%;
 }
 
+/* محتوى بطاقة النيون الداخلي ذو الخلفية الداكنة العميقة */
 .neon-ring-content-dark {
   position: relative;
   z-index: 10;
@@ -250,16 +295,21 @@ input, button, select, textarea {
   height: 100%;
 }
 
-/* UI Editor Focus Mode Styles */
+/* -------------------------------------------------- *
+ * فئات مخصصة لوضع التعديل المباشر على الواجهة          *
+ * -------------------------------------------------- */
+/* تغيير شكل المؤشر إلى علامة تصويب عند تفعيل وضع تحرير المظهر للواجهات */
 .editing-ui-active * {
   cursor: crosshair !important;
 }
 
+/* إعطاء تلميح لوني دافئ خفيف عند تمرير الماوس فوق العناصر القابلة للتعديل */
 .editing-ui-active *:not(.ui-editor-ignore):not(.ui-editor-ignore *):hover {
   background-color: rgba(251, 191, 36, 0.05) !important;
   transition: all 0.2s ease;
 }
 
+/* تحديد العنصر المطلوب تعديل مظهر أبعاده أو هوامشه وحواشي خطه */
 .ui-element-selected {
   z-index: 9998 !important;
   outline: 4px solid var(--color-accent) !important;
@@ -267,12 +317,44 @@ input, button, select, textarea {
   box-shadow: 0 0 0 10px rgba(255, 92, 0, 0.2) !important;
 }
 
+/* انتقالات الحركة الافتراضية لعناصر التحكم والمفاتيح للتوليد البصري اللطيف */
 button, a, input, select, textarea {
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* شكل التركيز وإحاطة الحقول عند اختيارها بلوحة المفاتيح لتعزيز إمكانية الوصول */
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: none;
   box-shadow: 0 0 0 4px rgba(255, 92, 0, 0.3);
 }
+
+/* -------------------------------------------------- *
+ * تخصيص أنماط الطباعة والملصقات الحرارية (Thermal Print) *
+ * -------------------------------------------------- */
+@media print {
+  /* إخفاء كافة عناصر الصفحة افتراضياً لتوفير مساحة ملصق نظيفة */
+  body * {
+    visibility: hidden;
+  }
+  
+  /* إظهار كارت ملصق الـ QR فقط وأي مكونات بداخله */
+  .print\:flex, .print\:flex * {
+    visibility: visible;
+  }
+  
+  /* تهيئة الكارت الحراري ليمتد على كامل الورقة المطبوعة */
+  .print\:flex {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: white !important;
+  }
+}
+
 

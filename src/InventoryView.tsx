@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Package, Plus, Minus, AlertTriangle, Barcode, Trash2, Edit3, TrendingUp, TrendingDown, Filter, Upload, X, FileText, Scan, Printer, ChevronUp, ChevronDown, Camera, Download, AlertCircle, Calendar, User, RefreshCw, Database, Share2, MoreVertical } from 'lucide-react';
+import { Search, Package, Plus, Minus, AlertTriangle, Barcode, Trash2, Edit3, TrendingUp, TrendingDown, Filter, Upload, X, FileText, Scan, Printer, ChevronUp, ChevronDown, Camera, Download, AlertCircle, Calendar, User, RefreshCw, Database, Share2, MoreVertical, QrCode } from 'lucide-react';
 import { Card, Button, Input, Modal, Badge, ConfirmModal, Select, ThreeDotsMenu } from './BrutalUI';
 import { useNotifications } from './NotificationProvider';
 import { motion, AnimatePresence } from 'motion/react';
 import { exportToPDF, exportStockLogToPDF } from './lib/pdfExport';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import html2canvas from 'html2canvas';
+import QRCode from 'qrcode';
 
 export const InventoryView = ({ 
   items, setItems, setRecycleBin, invoices = [], purchases = [],
@@ -51,8 +52,96 @@ export const InventoryView = ({
   const { addNotification } = useNotifications();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showExportModal, setShowExportModal] = useState(false);
+  const [selectedQRItem, setSelectedQRItem] = useState<any>(null);
+  const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
+
+  useEffect(() => {
+    if (selectedQRItem) {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const content = `${baseUrl}?product=${selectedQRItem.id}`;
+      
+      QRCode.toDataURL(content, {
+        width: 300,
+        margin: 2,
+        color: {
+          dark: '#0f172a', // slate-900
+          light: '#ffffff'
+        }
+      }, (err, url) => {
+        if (err) {
+          console.error(err);
+          addNotification("خطأ", "تعذر توليد رمز QR", "error");
+        } else {
+          setQrCodeDataUrl(url);
+        }
+      });
+    } else {
+      setQrCodeDataUrl('');
+    }
+  }, [selectedQRItem, addNotification]);
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = urlParams.get('product');
+    if (productId && items && items.length > 0) {
+      const foundItem = items.find((i: any) => i.id === productId);
+      if (foundItem) {
+        setSelectedQRItem(foundItem);
+        const newUrl = window.location.pathname + window.location.hash;
+        window.history.replaceState({}, document.title, newUrl);
+        addNotification("تم المسح", `تم عرض تفاصيل: ${foundItem.name}`, "success");
+      }
+    }
+  }, [items, addNotification]);
+
+  const handleScannedResult = (decodedText: string) => {
+    let productId = '';
+    
+    if (decodedText.includes('?product=')) {
+      try {
+        const url = new URL(decodedText);
+        productId = url.searchParams.get('product') || '';
+      } catch (e) {
+        const match = decodedText.match(/[?&]product=([^&]+)/);
+        if (match) productId = match[1];
+      }
+    }
+
+    if (productId) {
+      const item = items.find((i: any) => i.id === productId);
+      if (item) {
+        setSelectedQRItem(item);
+        addNotification("تم العثور على المنتج", `عرض تفاصيل: ${item.name}`, "success");
+        return;
+      }
+    }
+
+    const matchedItem = items.find((i: any) => 
+      i.id === decodedText || 
+      (i.barcode && i.barcode.trim() === decodedText.trim())
+    );
+
+    if (matchedItem) {
+      setSelectedQRItem(matchedItem);
+      addNotification("تم العثور على المنتج", `عرض تفاصيل: ${matchedItem.name}`, "success");
+      return;
+    }
+
+    setQuery(decodedText);
+    addNotification("البحث عن الباركود", `تم البحث عن: ${decodedText}`, "info");
+  };
+
+  const handleDownloadQR = () => {
+    if (!qrCodeDataUrl || !selectedQRItem) return;
+    const link = document.createElement('a');
+    link.download = `QR-${selectedQRItem.name}.png`;
+    link.href = qrCodeDataUrl;
+    link.click();
+    addNotification("نجاح", "تم تحميل رمز QR بنجاح", "success");
+  };
 
   const barcodeFormats = [
+    Html5QrcodeSupportedFormats.QR_CODE,
     Html5QrcodeSupportedFormats.EAN_13,
     Html5QrcodeSupportedFormats.EAN_8,
     Html5QrcodeSupportedFormats.UPC_A,
@@ -595,7 +684,7 @@ export const InventoryView = ({
                 showSearch={true}
                 onVoiceResult={(text: string) => setQuery(text)}
                 onVoiceError={(err: string) => addNotification("خطأ في البحث الصوتي", err, "error")}
-                onScanClick={startScanner}
+                onScanClick={() => startScanner(handleScannedResult)}
                 placeholder="ابحث بالاسم، الباركود، أو التصنيف..."
                 value={query}
                 onChange={(e: any) => setQuery(e.target.value)}
@@ -722,7 +811,18 @@ export const InventoryView = ({
                          onChange={() => toggleSelectItem(item.id)}
                        />
                      </td>
-                     <td className="p-4 md:p-6 font-bold text-slate-800">{item.name}</td>
+                     <td className="p-4 md:p-6 font-bold text-slate-800">
+                       <div className="flex items-center gap-2">
+                         <span>{item.name}</span>
+                         <button 
+                           onClick={(e) => { e.stopPropagation(); setSelectedQRItem(item); }}
+                           className="p-1 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-indigo-600 transition-colors cursor-pointer"
+                           title="عرض رمز QR والتفاصيل"
+                         >
+                           <QrCode size={16} />
+                         </button>
+                       </div>
+                     </td>
                      <td className="p-4 md:p-6 text-center text-slate-500 text-xs">
                        {item.createdAt ? new Date(item.createdAt).toLocaleDateString('ar-EG') : '---'}
                      </td>
@@ -748,6 +848,7 @@ export const InventoryView = ({
                          <ThreeDotsMenu 
                            options={[
                              { label: 'تعديل الصنف', icon: Edit3, onClick: () => handleEditItem(item) },
+                             { label: 'رمز QR وتفاصيل المنتج', icon: QrCode, onClick: () => setSelectedQRItem(item) },
                              { label: 'سجل حركة الصنف', icon: AlertCircle, onClick: () => setShowStockLog(item) },
                              { label: 'مشاركة المنتج كصورة', icon: Share2, onClick: () => handleShareJPG(item) },
                              { label: 'حذف الصنف', icon: Trash2, onClick: () => setItemToDelete(item), variant: 'danger' }
@@ -950,6 +1051,152 @@ export const InventoryView = ({
           </Button>
         </div>
       </Modal>
+
+      <Modal
+        isOpen={!!selectedQRItem}
+        onClose={() => setSelectedQRItem(null)}
+        title="تفاصيل الصنف ورمز QR"
+      >
+        <div className="space-y-6">
+          {/* Main Info Columns */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            
+            {/* Right: The Printable/Viewable QR Label Card */}
+            <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 relative group">
+              <div className="absolute top-3 left-3 flex gap-1">
+                <Badge color="accent" className="text-[10px]">ملصق قابل للطباعة</Badge>
+              </div>
+              <div className="w-full bg-white p-6 border border-slate-200 rounded-xl shadow-md text-center flex flex-col items-center justify-center gap-2">
+                <span className="text-sm font-black text-slate-500 uppercase tracking-widest">{selectedQRItem?.category || 'عام'}</span>
+                <h3 className="text-xl font-bold text-slate-800 tracking-tight line-clamp-2">{selectedQRItem?.name}</h3>
+                <span className="text-2xl font-black text-emerald-600">{(selectedQRItem?.price || 0).toLocaleString()} ج.م</span>
+                
+                <div className="w-48 h-48 bg-white border border-slate-100 p-2 rounded-xl flex items-center justify-center shadow-inner mt-2">
+                  {qrCodeDataUrl ? (
+                    <img src={qrCodeDataUrl} className="w-full h-full object-contain" alt="QR Code" />
+                  ) : (
+                    <div className="animate-pulse w-full h-full bg-slate-100 rounded-lg" />
+                  )}
+                </div>
+                
+                <span className="text-[10px] font-mono text-slate-400 mt-2">ID: {selectedQRItem?.id}</span>
+              </div>
+            </div>
+
+            {/* Left: Detailed Info and Quick Stats */}
+            <div className="space-y-4">
+              <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl space-y-3">
+                <div className="flex justify-between items-center pb-2 border-b border-slate-200/50">
+                  <span className="text-xs font-bold text-slate-400 uppercase">الاسم</span>
+                  <span className="font-bold text-slate-800 text-sm">{selectedQRItem?.name}</span>
+                </div>
+                <div className="flex justify-between items-center pb-2 border-b border-slate-200/50">
+                  <span className="text-xs font-bold text-slate-400 uppercase">التصنيف</span>
+                  <span className="font-bold text-slate-600 text-xs">{selectedQRItem?.category || 'عام'}</span>
+                </div>
+                <div className="flex justify-between items-center pb-2 border-b border-slate-200/50">
+                  <span className="text-xs font-bold text-slate-400 uppercase">الكمية المتاحة</span>
+                  <Badge color={selectedQRItem?.qty <= 5 ? 'danger' : 'success'} className="font-black">
+                    {selectedQRItem?.qty} وحدة
+                  </Badge>
+                </div>
+                <div className="flex justify-between items-center pb-2 border-b border-slate-200/50">
+                  <span className="text-xs font-bold text-slate-400 uppercase">سعر الشراء</span>
+                  <span className="font-bold text-slate-700 text-sm">{(selectedQRItem?.purchasePrice || 0).toLocaleString()} ج.م</span>
+                </div>
+                <div className="flex justify-between items-center pb-2 border-b border-slate-200/50">
+                  <span className="text-xs font-bold text-slate-400 uppercase">سعر البيع</span>
+                  <span className="font-bold text-emerald-600 text-sm">{(selectedQRItem?.price || 0).toLocaleString()} ج.م</span>
+                </div>
+                <div className="flex justify-between items-center pb-2 border-b border-slate-200/50">
+                  <span className="text-xs font-bold text-slate-400 uppercase">الباركود</span>
+                  <span className="font-mono text-xs text-slate-600 flex items-center gap-1">
+                    <Barcode size={14} className="text-slate-400" /> {selectedQRItem?.barcode || 'بدون باركود'}
+                  </span>
+                </div>
+              </div>
+
+              {selectedQRItem?.notes && (
+                <div className="p-3 bg-amber-50 border border-amber-100/50 rounded-xl">
+                  <p className="text-[10px] font-bold text-amber-600 uppercase mb-1">ملاحظات المنتج</p>
+                  <p className="text-xs font-medium text-slate-700">{selectedQRItem.notes}</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Actions Button Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Button 
+              variant="success" 
+              className="py-3 px-4 text-base shadow-sm flex items-center justify-center gap-2 font-bold cursor-pointer"
+              onClick={handleDownloadQR}
+            >
+              <Download size={18} /> تحميل الرمز
+            </Button>
+            <Button 
+              variant="secondary" 
+              className="py-3 px-4 text-base shadow-sm flex items-center justify-center gap-2 font-bold border-slate-200 hover:bg-slate-100 cursor-pointer text-slate-700"
+              onClick={() => {
+                window.print();
+              }}
+            >
+              <Printer size={18} /> طباعة الملصق
+            </Button>
+            <Button 
+              variant="secondary" 
+              className="py-3 px-4 text-base shadow-sm flex items-center justify-center gap-2 font-bold border-slate-200 hover:bg-slate-100 cursor-pointer text-slate-700"
+              onClick={async () => {
+                if (!qrCodeDataUrl || !selectedQRItem) return;
+                try {
+                  const baseUrl = window.location.origin + window.location.pathname;
+                  const shareUrl = `${baseUrl}?product=${selectedQRItem.id}`;
+                  
+                  if (navigator.share) {
+                    await navigator.share({
+                      title: selectedQRItem.name,
+                      text: `تفاصيل منتج: ${selectedQRItem.name} - سعر البيع: ${selectedQRItem.price} ج.م`,
+                      url: shareUrl
+                    });
+                  } else {
+                    await navigator.clipboard.writeText(shareUrl);
+                    addNotification("تم النسخ", "تم نسخ رابط المنتج لمشاركته", "success");
+                  }
+                } catch (err) {
+                  console.error(err);
+                }
+              }}
+            >
+              <Share2 size={18} /> مشاركة الرابط
+            </Button>
+          </div>
+
+          <Button 
+            variant="black" 
+            className="w-full py-3.5 rounded-xl text-base font-bold cursor-pointer" 
+            onClick={() => setSelectedQRItem(null)}
+          >
+            إغلاق النافذة
+          </Button>
+        </div>
+      </Modal>
+
+      {/* Real-time Printable QR Label designed for receipt/label printers, visible ONLY during printing */}
+      <div className="hidden print:flex fixed inset-0 bg-white z-[99999] flex-col items-center justify-center text-center p-8">
+        <div className="border-4 border-black p-8 w-[72mm] flex flex-col items-center justify-center gap-3">
+          <span className="text-xs font-black uppercase text-gray-500 tracking-wider">{selectedQRItem?.category || 'عام'}</span>
+          <h1 className="text-2xl font-black text-black leading-tight">{selectedQRItem?.name}</h1>
+          <p className="text-3xl font-black text-black">{(selectedQRItem?.price || 0).toLocaleString()} ج.م</p>
+          
+          {qrCodeDataUrl && (
+            <div className="w-56 h-56 bg-white p-2 border border-black flex items-center justify-center mt-2">
+              <img src={qrCodeDataUrl} className="w-full h-full object-contain" alt="QR Code" />
+            </div>
+          )}
+          
+          <p className="text-xs font-bold text-black mt-2">امسح الكود لعرض تفاصيل المنتج</p>
+        </div>
+      </div>
 
       <Modal
         isOpen={isScanning}

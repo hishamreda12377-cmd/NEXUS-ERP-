@@ -7,6 +7,13 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 export const DashboardView = ({ items = [], invoices = [], expenses = [], debts = [], purchases = [], settings }: any) => {
   const [isUpdating, setIsUpdating] = React.useState(false);
 
+  // =========================================================================
+  // 1. قسم منطق العمل والحسابات البرمجية (DATA LOGIC & CALCULATIONS)
+  // -------------------------------------------------------------------------
+  // هذا القسم مخصص لجميع العمليات الحسابية، تصفية البيانات ومعالجتها قبل عرضها.
+  // تعديلك هنا يغير من كيفية حساب الأرقام والنسب وليس مظهرها.
+  // =========================================================================
+
   const handleRefresh = () => {
     setIsUpdating(true);
     setTimeout(() => {
@@ -15,24 +22,20 @@ export const DashboardView = ({ items = [], invoices = [], expenses = [], debts 
     }, 1000);
   };
 
-  // Helper to parse various date formats robustly
+  // معالجة صيغ وتنسيقات التواريخ المختلفة بأمان ودعم الأرقام العربية
   const parseDate = (dateStr: string) => {
     if (!dateStr) return new Date(0);
-    // Handle Arabic digits
     const westernDigits = dateStr.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d).toString());
     
-    // Try DD/MM/YYYY
     const parts = westernDigits.split(/[/.-]/);
     if (parts.length === 3) {
       const d = parseInt(parts[0]);
       const m = parseInt(parts[1]);
       const y = parseInt(parts[2]);
       
-      // Check if it's YYYY-MM-DD
       if (y > 1000 && d <= 31) {
         return new Date(y, m - 1, d);
       }
-      // Check if it's DD-MM-YYYY or MM-DD-YYYY (assume DD-MM-YYYY for en-GB)
       if (d > 1000) {
         return new Date(d, m - 1, y);
       }
@@ -48,6 +51,7 @@ export const DashboardView = ({ items = [], invoices = [], expenses = [], debts 
            d1.getFullYear() === d2.getFullYear();
   };
 
+  // حساب صافي ربح الفاتورة الواحدة (سعر البيع - سعر الشراء) مضروباً في الكمية
   const calculateInvoiceProfit = (inv: any) => {
     if (!inv || !inv.items) return 0;
     const itemsProfit = (inv.items || []).reduce((acc: number, item: any) => {
@@ -59,6 +63,7 @@ export const DashboardView = ({ items = [], invoices = [], expenses = [], debts 
     return itemsProfit - (Number(inv.discount) || 0);
   };
 
+  // العمليات الحسابية الإجمالية المعروضة في الكروت العلوية
   const totalSales = invoices.reduce((acc: number, inv: any) => acc + (Number(inv.total) || 0), 0);
   const totalExpenses = expenses.reduce((acc: number, exp: any) => acc + (Number(exp.amount) || 0), 0);
   const stockValue = items.reduce((acc: number, item: any) => acc + ((Number(item.qty) || 0) * (Number(item.purchasePrice) || 0)), 0);
@@ -66,7 +71,7 @@ export const DashboardView = ({ items = [], invoices = [], expenses = [], debts 
   const totalGrossProfit = invoices.reduce((acc: number, inv: any) => acc + calculateInvoiceProfit(inv), 0);
   const netProfit = totalGrossProfit - (settings?.deductExpensesFromProfits ? totalExpenses : 0);
 
-  // Prepare 7-day chart data
+  // تحضير وتجهيز بيانات الرسم البياني لآخر 7 أيام
   const chartData = useMemo(() => {
     const data = [];
     const today = new Date();
@@ -108,9 +113,16 @@ export const DashboardView = ({ items = [], invoices = [], expenses = [], debts 
 
   const currentMonthYear = chartData[chartData.length - 1].fullDate;
 
+  // =========================================================================
+  // 2. قسم الهيكل البصري والتنسيق (HTML / JSX Structure & Tailwind CSS inline)
+  // -------------------------------------------------------------------------
+  // هذا هو كود الواجهة (المعادل للـ HTML كبنية وبداخله كلاسات Tailwind كـ CSS).
+  // يمكنك تغيير الكلاسات المكتوبة داخل className للتحكم التام في الألوان، الهوامش والتجاوب.
+  // =========================================================================
   return (
-    <div className="space-y-8">
-      {/* Welcome Section */}
+    <div className="space-y-8"> {/* تنسيق خارجي لقائمة متباعدة عمودياً بمقدار 2rem */}
+      
+      {/* سطر الترحيب والعنوان الرئيسي (Welcome & Title) */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
         <div className="space-y-2">
           <Badge color="accent">نظرة عامة علي آدائك</Badge>
@@ -133,7 +145,8 @@ export const DashboardView = ({ items = [], invoices = [], expenses = [], debts 
         </div>
       </div>
 
-      {/* Main Stats Grid */}
+      {/* شريحة كروت الإحصائيات الأربعة (Grid of Stat Cards) */}
+      {/* الكلاس 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' يتحكم في تقسيم الشاشة تلقائياً حسب حجم شاشة المستخدم */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard 
           title="إجمالي المبيعات" 
@@ -167,9 +180,10 @@ export const DashboardView = ({ items = [], invoices = [], expenses = [], debts 
         />
       </div>
 
-      {/* Charts Grid */}
+      {/* الرسوم البيانية (Charts Sections) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Sales vs Purchases Chart */}
+        
+        {/* الرسم البياني للأول: المبيعات ضد المشتريات */}
         <Card className="p-8 space-y-6">
           <div className="flex justify-between items-center">
             <h3 className="text-2xl font-bold tracking-tight uppercase">المبيعات مقابل المشتريات (7 أيام)</h3>
@@ -206,7 +220,7 @@ export const DashboardView = ({ items = [], invoices = [], expenses = [], debts 
           </div>
         </Card>
 
-        {/* Profits vs Expenses Chart */}
+        {/* الرسم البياني الثاني: الأرباح ضد المصاريف */}
         <Card className="p-8 space-y-6 rounded-2xl border-none shadow-xl">
           <div className="flex justify-between items-center">
             <h3 className="text-2xl font-bold tracking-tight uppercase">الأرباح مقابل المصروفات (7 أيام)</h3>
@@ -247,6 +261,13 @@ export const DashboardView = ({ items = [], invoices = [], expenses = [], debts 
   );
 };
 
+// =========================================================================
+// 3. مكونات واجهة فرعية لتوليد المظهر البصري المتكرر (Subcomponents)
+// -------------------------------------------------------------------------
+// هنا يتم إنشاء قوالب مخصصة للكروت (مثل كارت الإحصائيات StatCard) لإعادة استخدامها بكلاسات CSS موحدة.
+// =========================================================================
+
+// كارت الإحصائيات الفرعي مع تأثير حلقة النيون ثلاثية الأبعاد
 const StatCard = ({ title, value, icon, color, titleStyle, iconStyle, valueStyle }: any) => (
   <div className="neon-ring-container">
     <div className="neon-ring"></div>
@@ -266,6 +287,7 @@ const StatCard = ({ title, value, icon, color, titleStyle, iconStyle, valueStyle
   </div>
 );
 
+// عنصر إظهار الحالة الفرعي بنقاط ملونة وتنسيق مرن
 const StatusItem = ({ label, status, color }: any) => (
   <div className="flex items-center justify-between">
     <span className="text-xs font-medium opacity-60 uppercase">{label}</span>
@@ -275,5 +297,6 @@ const StatusItem = ({ label, status, color }: any) => (
     </div>
   </div>
 );
+
 
 

@@ -43,16 +43,7 @@ function AppContent() {
   });
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activeView, setActiveView] = useState(() => localStorage.getItem('nexus_active_view') || 'dashboard');
-  const [isLocked, setIsLocked] = useState(() => {
-    const saved = localStorage.getItem('nexus_settings');
-    if (saved) {
-      try {
-        const s = JSON.parse(saved);
-        return !!s.hashedPasscode;
-      } catch (e) {}
-    }
-    return false;
-  });
+  const [isLocked, setIsLocked] = useState(false);
   const [passcodeAttempt, setPasscodeAttempt] = useState('');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   
@@ -1305,93 +1296,6 @@ function AppContent() {
 
   return (
     <div dir={settings.language === 'en' ? 'ltr' : 'rtl'} className={`min-h-screen bg-paper text-ink selection:bg-accent selection:text-white ${isEditingUI ? 'editing-ui-active' : ''}`}>
-      <AnimatePresence>
-        {isLocked && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100000] bg-slate-950 flex flex-col items-center justify-center p-4"
-          >
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.15)_0%,transparent_70%)]"></div>
-            <div className="absolute inset-0 brutal-grid opacity-5"></div>
-            
-            <motion.div 
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              className="max-w-md w-full space-y-12 relative z-10"
-            >
-              <div className="space-y-8 text-center">
-                <div className="relative inline-block">
-                  <div className="w-32 h-32 bg-white rounded-[2.5rem] border-4 border-slate-900 mx-auto flex items-center justify-center shadow-[12px_12px_0px_0px_rgba(79,70,229,0.3)] transform -rotate-3">
-                    <ShieldCheck size={64} className="text-indigo-600" />
-                  </div>
-                  <div className="absolute -top-2 -right-2 w-10 h-10 bg-amber-400 rounded-full border-4 border-slate-950 flex items-center justify-center animate-bounce">
-                    <Lock size={20} className="text-slate-950" />
-                  </div>
-                </div>
-                
-                <div className="space-y-3">
-                  <h1 className="text-5xl font-black text-white italic tracking-tighter uppercase">
-                    {settings.language === 'en' ? 'IDENTITY SECURE' : 'النظام مؤمن'}
-                  </h1>
-                  <div className="flex items-center justify-center gap-3">
-                    <div className="h-[2px] w-8 bg-indigo-500/50"></div>
-                    <p className="text-indigo-400 font-mono text-xs font-bold tracking-[0.3em] uppercase">
-                      {settings.language === 'en' ? 'V-POS BUSINESS SUITE' : 'بيئة أعمال في-بوس'}
-                    </p>
-                    <div className="h-[2px] w-8 bg-indigo-500/50"></div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white p-10 rounded-[3rem] border-4 border-slate-900 shadow-[20px_20px_0px_0px_rgba(0,0,0,1)] space-y-8 relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-full blur-3xl -mr-16 -mt-16 opacity-50 group-hover:opacity-100 transition-opacity"></div>
-                
-                <div className="space-y-4 relative z-10">
-                  <label className="text-[12px] font-black uppercase text-slate-400 tracking-[0.25em] block text-center">
-                    {settings.language === 'en' ? 'INPUT AUTHORIZATION CODE' : 'أدخل رمز التفويض'}
-                  </label>
-                  <div className="relative">
-                    <Input 
-                      type="password"
-                      placeholder="••••"
-                      value={passcodeAttempt}
-                      onChange={(e: any) => setPasscodeAttempt(e.target.value)}
-                      onKeyDown={(e: any) => e.key === 'Enter' && handleUnlock()}
-                      className="py-8 text-center text-5xl font-black tracking-[0.5em] bg-slate-50 border-4 border-slate-900 rounded-[2rem] focus:bg-white focus:border-indigo-600 focus:ring-8 focus:ring-indigo-100 outline-none transition-all text-slate-900 placeholder:text-slate-200"
-                      autoFocus
-                    />
-                  </div>
-                </div>
-
-                <Button 
-                  onClick={handleUnlock}
-                  className="w-full py-7 text-2xl font-black uppercase tracking-widest bg-slate-900 text-white hover:bg-indigo-600 border-4 border-slate-900 rounded-[2rem] transition-all active:scale-95 shadow-[8px_8px_0px_0px_rgba(79,70,229,0.2)]"
-                >
-                  {settings.language === 'en' ? 'GO TO WORKSPACE' : 'فتح بيئة العمل'}
-                </Button>
-
-                <p className="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                  {settings.language === 'en' ? 'Attempt will be logged' : 'سيتم تسجيل محاولة الدخول'}
-                </p>
-              </div>
-
-              <div className="pt-8 flex flex-col items-center gap-4">
-                 <div className="flex gap-2">
-                    {[1,2,3,4].map(i => (
-                      <div key={i} className={`w-3 h-3 rounded-full border-2 border-indigo-500/30 ${passcodeAttempt.length >= i ? 'bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)]' : ''}`}></div>
-                    ))}
-                 </div>
-                 <p className="font-mono text-[9px] text-indigo-500/50 uppercase tracking-[0.4em] text-center max-w-[200px] leading-relaxed">
-                   {settings.language === 'en' ? 'Advanced AES-256 Cloud Sync Encryption' : 'تشفير سحابي متطور مفعل'}
-                 </p>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <div className="flex h-screen overflow-hidden relative">
         <Sidebar 
           isSidebarOpen={isSidebarOpen}

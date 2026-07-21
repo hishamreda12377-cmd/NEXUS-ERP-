@@ -13,7 +13,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import * as printerService from './services/printerService';
 
 export const SettingsView = ({ user, data, setters, isFocusMode, setIsFocusMode, settings, setSettings, onRestoreTransaction, onLogin }: any) => {
-  const [activeSubView, setActiveSubView] = useState<'main' | 'backup' | 'recycle' | 'about' | 'security'>('main');
+  const [activeSubView, setActiveSubView] = useState<'main' | 'backup' | 'recycle' | 'about'>('main');
 
   const [printerStatus, setPrinterStatus] = useState({ connected: false, name: '' });
 
@@ -47,7 +47,6 @@ export const SettingsView = ({ user, data, setters, isFocusMode, setIsFocusMode,
       case 'backup': return <BackupView user={user} data={data} setters={setters} onBack={() => setActiveSubView('main')} onLogin={onLogin} />;
       case 'recycle': return <RecycleBinView recycleBin={data.recycleBin} setters={setters} onBack={() => setActiveSubView('main')} onRestoreTransaction={onRestoreTransaction} />;
       case 'about': return <AboutDevView onBack={() => setActiveSubView('main')} />;
-      case 'security': return <SecuritySettingsView user={user} data={data} setters={setters} onBack={() => setActiveSubView('main')} settings={settings} setSettings={setSettings} />;
       default: return <MainSettings user={user} companyInfo={data.companyInfo} setCompanyInfo={setters.setCompanyInfo} onNavigate={setActiveSubView} />;
     }
   };
@@ -383,7 +382,6 @@ const MainSettings = ({ user, companyInfo, setCompanyInfo, onNavigate, isFocusMo
               </div>
 
               <SettingsLink icon={<Bell size={20} />} label="التنبيهات" onClick={() => {}} />
-              <SettingsLink icon={<Lock size={20} />} label="الأمان والخصوصية" onClick={() => onNavigate('security')} />
               
               <div className="p-4 border-t border-gray-100 mt-2">
                 <div className="flex items-center justify-between">
